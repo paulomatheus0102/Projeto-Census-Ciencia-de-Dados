@@ -103,7 +103,7 @@ O projeto será desenvolvido nas seguintes etapas:
 ```text
 census-income-classification/
 │
-├── base de dados/
+├── data_base/
 |   ├── census.csv
 |   └── census.pkl
 |
