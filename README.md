@@ -121,7 +121,6 @@ census-income-classification/
 |   └── modelos/
 |
 ├── ead.ipynb
-├── modelos.ipynb
 ├── pre_proc.ipynb
 ├── README.md
 └── Relatorio.md
