@@ -73,6 +73,10 @@ O projeto será desenvolvido nas seguintes etapas:
    * Regressão Logística
    * Árvore de Decisão
    * Random Forest
+   * Apredizagem Baseada em Instâncias (KNN)
+   * Naive Bayes
+   * SVM
+   * Redes Neurais (MLP)
 
 5. **Avaliação**
 
@@ -99,16 +103,27 @@ O projeto será desenvolvido nas seguintes etapas:
 ```text
 census-income-classification/
 │
-├── census.csv
-├── census.pkl
+├── data_base/
+|   ├── census.csv
+|   └── census.pkl
+|
+├── modelos/
+|   ├── decision_tree.ipynb
+|   ├── knn.ipynb
+|   ├── logistic_regression.ipynb
+|   ├── mlp.ipynb
+|   ├── naive_bayes.ipynb
+|   ├── random_forest.ipynb
+|   └── svm.ipynb
+|
+├── resultados/
+|   ├── graficos/
+|   └── modelos/
+|
 ├── ead.ipynb
-├── modelos.ipynb
 ├── pre_proc.ipynb
 ├── README.md
-│
-└── resultados/
-    ├── graficos/
-    └── modelos/
+└── Relatorio.md
 ```
 
 ## Tecnologias
