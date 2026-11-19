@@ -1,0 +1,25 @@
+{
+  "modelo": "SVM",
+  "grid": {
+    "kernel": [
+      "linear",
+      "rbf"
+    ],
+    "C": [
+      0.1,
+      1,
+      10
+    ],
+    "gamma": [
+      "scale",
+      "auto"
+    ]
+  },
+  "melhores_parametros": {
+    "C": 0.1,
+    "gamma": "scale",
+    "kernel": "linear"
+  },
+  "melhor_f1_macro_cv": 0.7780068624140795,
+  "tempo_busca_s": 1214.7927048239999
+}

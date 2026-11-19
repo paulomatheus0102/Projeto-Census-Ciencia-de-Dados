@@ -1,0 +1,27 @@
+{
+  "modelo": "Regressão Logística",
+  "grid": {
+    "tol": [
+      0.0001,
+      1e-05,
+      1e-06
+    ],
+    "C": [
+      1.0,
+      1.5,
+      2.0
+    ],
+    "solver": [
+      "lbfgs",
+      "sag",
+      "saga"
+    ]
+  },
+  "melhores_parametros": {
+    "C": 1.0,
+    "solver": "saga",
+    "tol": 0.0001
+  },
+  "melhor_f1_macro_cv": 0.7829230677217918,
+  "tempo_busca_s": 641.947784942
+}

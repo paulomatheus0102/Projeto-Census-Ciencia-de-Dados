@@ -1,0 +1,37 @@
+{
+  "modelo": "MLP",
+  "grid": {
+    "activation": [
+      "relu",
+      "logistic",
+      "tanh"
+    ],
+    "solver": [
+      "adam",
+      "sgd"
+    ],
+    "batch_size": [
+      10,
+      56
+    ],
+    "hidden_layer_sizes": [
+      [
+        55
+      ],
+      [
+        55,
+        55
+      ]
+    ]
+  },
+  "melhores_parametros": {
+    "activation": "logistic",
+    "batch_size": 56,
+    "hidden_layer_sizes": [
+      55
+    ],
+    "solver": "sgd"
+  },
+  "melhor_f1_macro_cv": 0.7860110347862831,
+  "tempo_busca_s": 2683.4090484459994
+}

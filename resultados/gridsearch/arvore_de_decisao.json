@@ -1,0 +1,31 @@
+{
+  "modelo": "Árvore de Decisão",
+  "grid": {
+    "criterion": [
+      "gini",
+      "entropy"
+    ],
+    "splitter": [
+      "best",
+      "random"
+    ],
+    "min_samples_split": [
+      2,
+      5,
+      10
+    ],
+    "min_samples_leaf": [
+      1,
+      5,
+      10
+    ]
+  },
+  "melhores_parametros": {
+    "criterion": "gini",
+    "min_samples_leaf": 10,
+    "min_samples_split": 2,
+    "splitter": "best"
+  },
+  "melhor_f1_macro_cv": 0.7743790494134886,
+  "tempo_busca_s": 16.496226755998578
+}

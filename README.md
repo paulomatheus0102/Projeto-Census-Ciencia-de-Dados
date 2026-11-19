@@ -18,120 +18,123 @@ a partir de características demográficas, educacionais e profissionais present
 
 ## Base de dados
 
-Arquivo utilizado:
+Arquivo `data_base/census.csv`: 32.561 registros, 14 atributos e a variável-alvo `income`.
 
-```text
-census.csv
-```
-
-A base contém informações como:
-
-* Idade
-* Escolaridade
-* Ocupação
-* Estado civil
-* Sexo
-* Raça
-* Horas trabalhadas por semana
-* Ganhos de capital
-* Perdas de capital
-* País de origem
-* Faixa de renda
-
-A variável `income` será utilizada como **variável-alvo**.
+A base contém informações como idade, setor de trabalho, escolaridade, estado civil, ocupação, relacionamento, raça, sexo, ganhos e perdas de capital, horas trabalhadas por semana e país de origem. A classe `>50K` representa 24,1% dos registros, então a base é desbalanceada.
 
 ## Metodologia
 
-O projeto será desenvolvido nas seguintes etapas:
+1. **Análise exploratória** (`ead1.ipynb`)
+   * Dimensão, tipos e estatísticas descritivas
+   * Valores desconhecidos (`?`)
+   * Relação da renda com idade, escolaridade, ocupação, horas trabalhadas, capital, estado civil e sexo
+   * Correlação entre as variáveis numéricas
 
-1. **Conhecimento da base**
+2. **Pré-processamento** (`pre_proc1.ipynb`)
+   * Substituição de `?` pela categoria `Not-provided`
+   * Divisão treino/teste (85% / 15%) **antes** de qualquer transformação
+   * `OneHotEncoder` nas variáveis categóricas e `StandardScaler`, ajustados só no treino
+   * Geração de 6 bases:
 
-   * Carregamento dos dados
-   * Dimensão da base
-   * Tipos das variáveis
-   * Valores ausentes/desconhecidos
-   * Estatísticas descritivas
+     | Base | Arquivo |
+     |---|---|
+     | Completa (108 atributos) | `census.pkl` |
+     | Seleção por importância do Random Forest | `census_selection.pkl` |
+     | PCA com 90% da variância | `census_pca.pkl` |
+     | Undersampling (Tomek Links) | `census_undersampling.pkl` |
+     | Undersampling + Seleção | `census_undersampling_selection.pkl` |
+     | Undersampling + PCA | `census_undersampling_pca.pkl` |
 
-2. **Análise exploratória**
-
-   * Distribuição das classes de renda
-   * Relação entre renda e idade
-   * Relação entre renda e escolaridade
-   * Relação entre renda e ocupação
-   * Relação entre renda e horas trabalhadas
-   * Análise de outras variáveis relevantes
-
-3. **Pré-processamento**
-
-   * Tratamento dos valores desconhecidos
-   * Transformação das variáveis categóricas
-   * Seleção/preparação dos atributos
-   * Separação entre dados de treinamento e teste
-
-4. **Modelagem**
-
+3. **Modelagem** (`modelos/`)
    * Regressão Logística
    * Árvore de Decisão
    * Random Forest
-   * Apredizagem Baseada em Instâncias (KNN)
+   * Aprendizagem Baseada em Instâncias (KNN)
    * Naive Bayes
    * SVM
    * Redes Neurais (MLP)
 
-5. **Avaliação**
+   Cada modelo é avaliado nas 6 bases com hiperparâmetros padrão. Em seguida, um GridSearchCV (5 folds estratificados, otimizando o F1-macro) é feito na base completa. O Naive Bayes não tem GridSearch.
 
-   * Accuracy
-   * Precision
-   * Recall
-   * F1-score
+4. **Avaliação**
+   * Acurácia
+   * Precision, Recall e F1-score da classe `>50K`
+   * F1-macro
    * Matriz de confusão
 
-6. **Interpretação**
-
-   * Comparação dos modelos
-   * Identificação dos atributos mais relevantes
-   * Análise dos principais erros de classificação
-
-7. **Conclusão**
-
-   * Principais resultados
-   * Limitações
-   * Possíveis trabalhos futuros
+5. **Interpretação e conclusões:** ficam em [`relatorio.md`](relatorio.md).
 
 ## Estrutura do projeto
 
 ```text
-census-income-classification/
+Projeto-Census---Ciencia-de-Dados/
 │
 ├── data_base/
-|   ├── census.csv
-|   └── census.pkl
-|
+│   ├── census.csv                         # base original
+│   └── census*.pkl                        # 6 bases geradas pelo pre_proc1.ipynb
+│
 ├── modelos/
-|   ├── decision_tree.ipynb
-|   ├── knn.ipynb
-|   ├── logistic_regression.ipynb
-|   ├── mlp.ipynb
-|   ├── naive_bayes.ipynb
-|   ├── random_forest.ipynb
-|   └── svm.ipynb
-|
+│   ├── utils_modelos.py                   # funções compartilhadas: treino, avaliação, GridSearch e salvamento
+│   ├── decision_tree.ipynb
+│   ├── knn.ipynb
+│   ├── logistic_regression.ipynb
+│   ├── mlp.ipynb
+│   ├── naive_bayes.ipynb
+│   ├── random_forest.ipynb
+│   └── svm.ipynb
+│
 ├── resultados/
-|   ├── graficos/
-|   └── modelos/
-|
-├── ead.ipynb
-├── pre_proc.ipynb
-├── README.md
-└── Relatorio.md
+│   ├── graficos/
+│   │   ├── ead/                           # gráficos da análise exploratória (.png e .html)
+│   │   ├── pre_processamento/             # correlação e variância acumulada do PCA
+│   │   └── <modelo>/                      # matrizes de confusão de cada modelo e base
+│   ├── gridsearch/<modelo>.json           # grid, melhores parâmetros, F1-macro da CV e tempo
+│   ├── metricas/
+│   │   ├── <modelo>.csv                   # métricas do modelo nas 6 bases + GridSearch
+│   │   └── todos_modelos.csv              # todas as métricas, ordenadas por F1-macro
+│   └── notebooks/                         # notebooks executados exportados em HTML
+│
+├── ead1.ipynb
+├── pre_proc1.ipynb
+├── relatorio.md
+├── requirements.txt
+└── README.md
 ```
+
+## Como executar
+
+Requer **Python 3.12**.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Execute os notebooks nesta ordem:
+
+1. `ead1.ipynb`: análise exploratória (opcional para a modelagem).
+2. `pre_proc1.ipynb`: gera as 6 bases em `data_base/`. **É obrigatório executá-lo antes dos modelos.**
+3. Qualquer notebook em `modelos/`. Eles são independentes entre si.
+
+Também é possível executar tudo pelo terminal:
+
+```bash
+jupyter nbconvert --to notebook --execute --inplace ead1.ipynb pre_proc1.ipynb
+cd modelos && jupyter nbconvert --to notebook --execute --inplace *.ipynb
+```
+
+### GridSearch salvo
+
+O GridSearch do SVM e do MLP leva cerca de uma hora cada. Por isso, o resultado de cada busca fica salvo em `resultados/gridsearch/<modelo>.json`. Nas execuções seguintes, o notebook lê os melhores parâmetros desse arquivo e não refaz a busca. Para executá-la de novo, use `refazer=True` na chamada de `buscar_hiperparametros(...)` ou apague o `.json` correspondente.
+
+> Se o pré-processamento ou o grid de parâmetros mudar, apague os arquivos de `resultados/gridsearch/` para que as buscas sejam refeitas.
 
 ## Tecnologias
 
-* Python
-* Pandas
-* NumPy
-* Matplotlib
-* Seaborn
+* Python 3.12
+* Pandas e NumPy
+* Matplotlib, Seaborn e Plotly
 * Scikit-learn
+* Imbalanced-learn
 * Jupyter Notebook

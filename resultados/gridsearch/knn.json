@@ -1,0 +1,26 @@
+{
+  "modelo": "KNN",
+  "grid": {
+    "n_neighbors": [
+      3,
+      5,
+      10,
+      20
+    ],
+    "p": [
+      1,
+      2
+    ],
+    "weights": [
+      "uniform",
+      "distance"
+    ]
+  },
+  "melhores_parametros": {
+    "n_neighbors": 20,
+    "p": 1,
+    "weights": "distance"
+  },
+  "melhor_f1_macro_cv": 0.7552174490286176,
+  "tempo_busca_s": 114.06903191899983
+}

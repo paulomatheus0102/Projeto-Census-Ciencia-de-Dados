@@ -1,0 +1,33 @@
+{
+  "modelo": "Random Forest",
+  "grid": {
+    "criterion": [
+      "gini",
+      "entropy"
+    ],
+    "n_estimators": [
+      10,
+      40,
+      100,
+      150
+    ],
+    "min_samples_split": [
+      2,
+      5,
+      10
+    ],
+    "min_samples_leaf": [
+      1,
+      5,
+      10
+    ]
+  },
+  "melhores_parametros": {
+    "criterion": "entropy",
+    "min_samples_leaf": 1,
+    "min_samples_split": 10,
+    "n_estimators": 100
+  },
+  "melhor_f1_macro_cv": 0.8007718439090084,
+  "tempo_busca_s": 156.90772712699982
+}
