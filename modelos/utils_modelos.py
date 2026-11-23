@@ -1,10 +1,3 @@
-"""Funções compartilhadas pelos notebooks de modelos.
-
-Cada notebook só define o modelo e o grid de hiperparâmetros; o carregamento
-das bases, o treino, a avaliação, a matriz de confusão e o salvamento das
-saídas em ``resultados/`` ficam centralizados aqui.
-"""
-
 import json
 import pickle
 import re
@@ -26,13 +19,13 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
 
+# Caminhos do projeto e mapeamento das variações da base de dados
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA_DADOS = RAIZ / 'data_base'
 PASTA_RESULTADOS = RAIZ / 'resultados'
 
 ROTULOS = ['<=50K', '>50K']
 
-# Nome exibido da base -> arquivo gerado pelo pre_proc1.ipynb
 BASES = {
     'Completa': 'census.pkl',
     'Seleção': 'census_selection.pkl',
@@ -42,27 +35,20 @@ BASES = {
     'Under + PCA': 'census_undersampling_pca.pkl',
 }
 
-
 def slug(texto):
-    """'Under + Seleção' -> 'under_selecao' (nome seguro para arquivos)."""
+    # Remove acentos e caracteres especiais para gerar nomes de arquivos seguros
     texto = unicodedata.normalize('NFKD', texto).encode('ascii', 'ignore').decode()
     return re.sub(r'[^a-z0-9]+', '_', texto.lower()).strip('_')
 
 
 def carregar_base(nome_base):
-    """Retorna (X_treino, y_treino, X_teste, y_teste) da base indicada."""
     with open(PASTA_DADOS / BASES[nome_base], 'rb') as f:
         return pickle.load(f)
 
-
 def avaliar(modelo, nome_base, nome_modelo, configuracao='Padrão'):
-    """Treina o modelo na base, exibe métricas e matriz de confusão e retorna as métricas.
-
-    A matriz de confusão é gerada a partir das previsões já calculadas, sem
-    treinar o modelo novamente.
-    """
     X_treino, y_treino, X_teste, y_teste = carregar_base(nome_base)
 
+    # Clona o modelo para garantir que cada base seja treinada do zero
     modelo = clone(modelo)
     inicio = time.perf_counter()
     modelo.fit(X_treino, y_treino)
@@ -76,14 +62,12 @@ def avaliar(modelo, nome_base, nome_modelo, configuracao='Padrão'):
     print(f'Taxa de Acurácia: {accuracy_score(y_teste, previsoes):.4f}\n')
     print(classification_report(y_teste, previsoes, target_names=ROTULOS))
 
+    # Plota a matriz de confusão
     fig, ax = plt.subplots(figsize=(4.5, 4))
     ConfusionMatrixDisplay.from_predictions(
         y_teste, previsoes, display_labels=ROTULOS, cmap='Blues', colorbar=False, ax=ax
     )
     ax.set_title(f'{nome_modelo}\n{configuracao} — {nome_base}', fontsize=10)
-    pasta = PASTA_RESULTADOS / 'graficos' / slug(nome_modelo)
-    pasta.mkdir(parents=True, exist_ok=True)
-    fig.savefig(pasta / f'cm_{slug(configuracao)}_{slug(nome_base)}.png', dpi=120, bbox_inches='tight')
     plt.show()
 
     return {
@@ -99,23 +83,13 @@ def avaliar(modelo, nome_base, nome_modelo, configuracao='Padrão'):
         'tempo_treino_s': tempo_treino,
     }
 
-
 def avaliar_todas_bases(modelo, nome_modelo, configuracao='Padrão'):
-    """Avalia o mesmo modelo nas 6 bases e retorna a lista de métricas."""
     return [avaliar(modelo, nome_base, nome_modelo, configuracao) for nome_base in BASES]
 
-
 def buscar_hiperparametros(nome_modelo, estimador, parametros, refazer=False):
-    """GridSearchCV (5 folds estratificados, F1-macro) na base completa.
-
-    O resultado é salvo em ``resultados/gridsearch/<modelo>.json``. Se o arquivo
-    já existir e ``refazer=False``, os melhores parâmetros são lidos dele e a
-    busca (que pode levar mais de uma hora no SVM e no MLP) não é repetida.
-
-    Retorna o estimador configurado com os melhores parâmetros (ainda não treinado).
-    """
     arquivo = PASTA_RESULTADOS / 'gridsearch' / f'{slug(nome_modelo)}.json'
 
+    # Carrega a busca salva em cache ou executa o GridSearch se necessário
     if arquivo.exists() and not refazer:
         info = json.loads(arquivo.read_text(encoding='utf-8'))
         print(f'GridSearch carregado de {arquivo.relative_to(RAIZ)} '
@@ -128,7 +102,7 @@ def buscar_hiperparametros(nome_modelo, estimador, parametros, refazer=False):
             cv=StratifiedKFold(n_splits=5, shuffle=True, random_state=0),
             scoring='f1_macro',
             n_jobs=-1,
-            refit=False,  # o melhor modelo é treinado uma única vez, em avaliar()
+            refit=False, 
         )
         inicio = time.perf_counter()
         grid.fit(X_treino, y_treino)
@@ -142,7 +116,7 @@ def buscar_hiperparametros(nome_modelo, estimador, parametros, refazer=False):
         arquivo.parent.mkdir(parents=True, exist_ok=True)
         arquivo.write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding='utf-8')
 
-    # JSON não tem tuplas: hidden_layer_sizes volta de lista para tupla
+    # Reconverte listas do JSON para tuplas 
     melhores = {k: tuple(v) if isinstance(v, list) else v
                 for k, v in info['melhores_parametros'].items()}
     print('Melhores parâmetros:', melhores)
@@ -150,15 +124,14 @@ def buscar_hiperparametros(nome_modelo, estimador, parametros, refazer=False):
     print(f"Tempo da busca: {info['tempo_busca_s'] / 60:.1f} min")
     return clone(estimador).set_params(**melhores)
 
-
 def salvar_metricas(resultados, nome_modelo):
-    """Salva as métricas do modelo e atualiza a tabela consolidada de todos os modelos."""
     pasta = PASTA_RESULTADOS / 'metricas'
     pasta.mkdir(parents=True, exist_ok=True)
 
     tabela = pd.DataFrame(resultados)
     tabela.to_csv(pasta / f'{slug(nome_modelo)}.csv', index=False)
 
+    # Junta os CSVs individuais e atualiza o ranking geral ordenado por F1-macro
     arquivos = [p for p in sorted(pasta.glob('*.csv')) if p.name != 'todos_modelos.csv']
     consolidada = pd.concat([pd.read_csv(p) for p in arquivos], ignore_index=True)
     consolidada.sort_values('f1_macro', ascending=False).to_csv(

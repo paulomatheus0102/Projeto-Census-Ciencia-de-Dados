@@ -7,14 +7,14 @@ Projeto desenvolvido para a disciplina de **Ciência de Dados**, com o objetivo 
 
 Investigar se é possível classificar uma pessoa como tendo renda anual:
 
-* `<=50K`
-* `>50K`
+- `<=50K`
+- `>50K`
 
 a partir de características demográficas, educacionais e profissionais presentes na base `census.csv`.
 
 ## Pergunta central
 
-> É possível classificar se a renda anual de um indivíduo é superior ou inferior a US$ 50.000 utilizando os atributos disponíveis na base?
+> Quais padrões e relações entre atributos demográficos, educacionais e profissionais explicam a distribuição de renda na base do censo, quais insights emergem dessa análise e com que eficácia modelos de classificação conseguem prever se a renda anual de um indivíduo é superior ou inferior a US$ 50.000?
 
 ## Base de dados
 
@@ -24,43 +24,43 @@ A base contém informações como idade, setor de trabalho, escolaridade, estado
 
 ## Metodologia
 
-1. **Análise exploratória** (`ead1.ipynb`)
-   * Dimensão, tipos e estatísticas descritivas
-   * Valores desconhecidos (`?`)
-   * Relação da renda com idade, escolaridade, ocupação, horas trabalhadas, capital, estado civil e sexo
-   * Correlação entre as variáveis numéricas
+1. **Análise exploratória** 
+  - Dimensão, tipos e estatísticas descritivas
+  - Valores desconhecidos (`?`)
+  - Relação da renda com idade, escolaridade, ocupação, horas trabalhadas, capital, estado civil e sexo
+  - Correlação entre as variáveis numéricas
 
-2. **Pré-processamento** (`pre_proc1.ipynb`)
-   * Substituição de `?` pela categoria `Not-provided`
-   * Divisão treino/teste (85% / 15%) **antes** de qualquer transformação
-   * `OneHotEncoder` nas variáveis categóricas e `StandardScaler`, ajustados só no treino
-   * Geração de 6 bases:
+2. **Pré-processamento** 
+- Substituição de `?` pela categoria `Not-provided`
+  - Divisão treino/teste (85% / 15%) **antes** de qualquer transformação
+  - OneHotEncoder nas variáveis categóricas e StandardScaler, ajustados só no treino
+  - Geração de 6 bases:
 
      | Base | Arquivo |
      |---|---|
-     | Completa (108 atributos) | `census.pkl` |
-     | Seleção por importância do Random Forest | `census_selection.pkl` |
-     | PCA com 90% da variância | `census_pca.pkl` |
-     | Undersampling (Tomek Links) | `census_undersampling.pkl` |
-     | Undersampling + Seleção | `census_undersampling_selection.pkl` |
-     | Undersampling + PCA | `census_undersampling_pca.pkl` |
+     | Completa (108 atributos) | 
+     | Seleção por importância do Random Forest | 
+     | PCA com 90% da variância | 
+     | Undersampling (Tomek Links) |
+     | Undersampling + Seleção | 
+     | Undersampling + PCA | 
 
-3. **Modelagem** (`modelos/`)
-   * Regressão Logística
-   * Árvore de Decisão
-   * Random Forest
-   * Aprendizagem Baseada em Instâncias (KNN)
-   * Naive Bayes
-   * SVM
-   * Redes Neurais (MLP)
+3. **Modelagem** 
+- Regressão Logística
+  - Árvore de Decisão
+  - Random Forest
+  - Aprendizagem Baseada em Instâncias (KNN)
+  - Naive Bayes
+  - SVM
+  - Redes Neurais (MLP)
 
    Cada modelo é avaliado nas 6 bases com hiperparâmetros padrão. Em seguida, um GridSearchCV (5 folds estratificados, otimizando o F1-macro) é feito na base completa. O Naive Bayes não tem GridSearch.
 
 4. **Avaliação**
-   * Acurácia
-   * Precision, Recall e F1-score da classe `>50K`
-   * F1-macro
-   * Matriz de confusão
+- Acurácia
+  - Precision, Recall e F1-score da classe `>50K`
+  - F1-macro
+  - Matriz de confusão
 
 5. **Interpretação e conclusões:** ficam em [`relatorio.md`](relatorio.md).
 
@@ -70,8 +70,13 @@ A base contém informações como idade, setor de trabalho, escolaridade, estado
 Projeto-Census---Ciencia-de-Dados/
 │
 ├── data_base/
-│   ├── census.csv                         # base original
-│   └── census*.pkl                        # 6 bases geradas pelo pre_proc1.ipynb
+│   ├── census_pca.pkl
+│   ├── census_selection.pkl
+│   ├── census_undersampling_pca.pkl
+│   ├── census_undersampling_selection.pkl
+│   ├── census_undersampling.pkl
+│   ├── census.csv                         
+│   └── census*.pkl                        
 │
 ├── modelos/
 │   ├── utils_modelos.py                   # funções compartilhadas: treino, avaliação, GridSearch e salvamento
@@ -84,18 +89,14 @@ Projeto-Census---Ciencia-de-Dados/
 │   └── svm.ipynb
 │
 ├── resultados/
-│   ├── graficos/
-│   │   ├── ead/                           # gráficos da análise exploratória (.png e .html)
-│   │   ├── pre_processamento/             # correlação e variância acumulada do PCA
-│   │   └── <modelo>/                      # matrizes de confusão de cada modelo e base
 │   ├── gridsearch/<modelo>.json           # grid, melhores parâmetros, F1-macro da CV e tempo
-│   ├── metricas/
-│   │   ├── <modelo>.csv                   # métricas do modelo nas 6 bases + GridSearch
-│   │   └── todos_modelos.csv              # todas as métricas, ordenadas por F1-macro
-│   └── notebooks/                         # notebooks executados exportados em HTML
+│   └── metricas/
+│       ├── <modelo>.csv                   # métricas do modelo nas 6 bases + GridSearch
+│       └── todos_modelos.csv              # todas as métricas, ordenadas por F1-macro
+│   
 │
-├── ead1.ipynb
-├── pre_proc1.ipynb
+├── ead.ipynb
+├── pre_proc.ipynb
 ├── relatorio.md
 ├── requirements.txt
 └── README.md
@@ -132,9 +133,9 @@ O GridSearch do SVM e do MLP leva cerca de uma hora cada. Por isso, o resultado 
 
 ## Tecnologias
 
-* Python 3.12
-* Pandas e NumPy
-* Matplotlib, Seaborn e Plotly
-* Scikit-learn
-* Imbalanced-learn
-* Jupyter Notebook
+- Python 3.12
+- Pandas e NumPy
+- Matplotlib, Seaborn e Plotly
+- Scikit-learn
+- Imbalanced-learn
+- Jupyter Notebook
